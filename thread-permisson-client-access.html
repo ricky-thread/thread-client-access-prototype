@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thread Admin · Access roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/lucide.min.js"></script>
+<style>
+  :root{
+    --canvas:#F7F5F0;--surface:#FFFFFF;--surface-2:#FBFAF6;--header-tint:#F4F1EA;
+    --border:#E8E5DD;--border-strong:#DAD6CC;--text:#1C1B19;--text-muted:#6F6D65;--text-faint:#9C9A90;
+    --accent:#15795B;--accent-bg:#E6F2EB;--accent-border:#C0E0D0;
+    --admin-bg:#E4F3EA;--admin-text:#1A7350;--member-bg:#ECEBE7;--member-text:#6B6962;
+    --teamadmin-bg:#E7EEFB;--teamadmin-text:#2D5FA6;--ar-bg:#EEEAF6;--ar-text:#6A4BA8;
+    --warn-bg:#FBEFE6;--warn-text:#9A5A21;--warn-border:#F0D9C4;
+    --danger-bg:#FBECEA;--danger-text:#B4453A;--danger-border:#F1CFC9;
+    --radius-card:14px;--radius-ctrl:9px;--radius-pill:999px;
+    --shadow-sm:0 1px 2px rgba(28,27,25,.04);--shadow-pop:0 12px 32px rgba(28,27,25,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--canvas);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .app{display:flex;height:100vh;overflow:hidden}
+  .sidebar{width:248px;flex:0 0 248px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}
+  .ws{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+  .ws .logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#1f8a63,#0f5f44)}
+  .ws .logo svg{width:18px;height:18px;color:#eafaf0}
+  .ws .name{font-weight:600;font-size:13px;flex:1;line-height:1.2}.ws .chev{color:var(--text-faint)}
+  .nav-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);padding:10px 10px 5px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--text-muted);font-weight:500;cursor:pointer;font-size:13.5px;user-select:none}
+  .nav-item svg{width:17px;height:17px;flex:0 0 17px}.nav-item .emoji{width:17px;text-align:center;font-size:14px}
+  .nav-item:hover{background:var(--surface-2);color:var(--text)}
+  .nav-item.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+  .nav-spacer{flex:1}
+  .nav-foot{border-top:1px solid var(--border);padding-top:8px;margin-top:8px;display:flex;justify-content:space-between}
+  .nav-foot .nav-item{padding:6px 10px}
+  .main{flex:1;overflow-y:auto}
+  .main-inner{max-width:1280px;margin:0 auto;padding:30px 38px 80px}
+  h1.page{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:2px 0 18px}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:22px}
+  .tab{padding:9px 14px;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--text)}.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}
+  .chips{display:flex;align-items:center;gap:10px}
+  .chip{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);overflow:hidden;background:var(--surface);font-size:13px}
+  .chip span{padding:6px 9px;border-right:1px solid var(--border)}.chip span.k{color:var(--text-muted)}.chip span.op{color:var(--text-faint)}.chip span.v{font-weight:500}
+  .chip .x{padding:6px 8px;border-right:none;color:var(--text-faint);cursor:pointer}
+  .funnel{width:30px;height:30px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);display:grid;place-items:center;color:var(--text-muted);background:var(--surface);cursor:pointer}
+  .search{position:relative;width:240px}
+  .search>svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-faint);pointer-events:none}
+  .search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);background:var(--surface);font:inherit}
+  .search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-sm);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{background:var(--header-tint);text-align:left;font-weight:600;font-size:12.5px;color:var(--text-muted);padding:13px 18px;white-space:nowrap}
+  tbody td{padding:15px 18px;border-top:1px solid var(--border);vertical-align:middle}
+  tbody tr{cursor:pointer;position:relative}tbody tr:hover{background:var(--surface-2)}
+  .ar-more{opacity:0;width:28px;height:28px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--text-muted);transition:opacity .1s}
+  .ar-more svg{width:14px;height:14px}
+  .ar-more:hover{background:var(--surface-2)}
+  tbody tr:hover .ar-more{opacity:1}
+  .ar-backdrop{position:fixed;inset:0;z-index:199}
+  .ar-menu{position:fixed;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:200;min-width:140px;padding:4px}
+  .ar-menu-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--text);white-space:nowrap}
+  .ar-menu-item:hover{background:var(--surface-2)}
+  .ar-menu-item.danger{color:var(--danger-text)}
+  .ar-menu-item svg{width:14px;height:14px;flex:0 0 14px}
+  .nm{font-weight:600}.em{color:var(--text-muted)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;line-height:1.6}
+  .b-admin{background:var(--admin-bg);color:var(--admin-text)}.b-member{background:var(--member-bg);color:var(--member-text)}.b-teamadmin{background:var(--teamadmin-bg);color:var(--teamadmin-text)}
+  .b-ar{background:var(--member-bg);color:var(--member-text)}
+  .src svg{width:18px;height:18px;color:#9aa0a6}
+  .acc{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+  .acc .dot{width:7px;height:7px;border-radius:50%}
+  .acc.all{color:var(--admin-text)}.acc.all .dot{background:var(--admin-text)}
+  .acc.some{color:var(--text)}.acc.some .dot{background:var(--accent)}
+  .acc.none{color:var(--danger-text)}.acc.none .dot{background:var(--danger-text)}
+  .pill-warn{margin-left:6px;font-size:11px;font-weight:600;color:var(--warn-text);background:var(--warn-bg);border:1px solid var(--warn-border);padding:1px 7px;border-radius:var(--radius-pill)}
+  .roles-inline{display:flex;gap:6px;flex-wrap:wrap}
+  .muted-sm{color:var(--text-faint);font-size:12.5px}
+  .pager{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:18px;color:var(--text-muted)}
+  .pager .pg{width:24px;height:24px;display:grid;place-items:center;border-radius:var(--radius-ctrl);cursor:pointer;font-size:12px;font-weight:500;border:1px solid transparent;background:transparent;transition:background .1s,border-color .1s,color .1s;color:var(--text-muted)}
+  .pager .pg:hover{background:var(--surface-2);border-color:var(--border-strong);color:var(--text)}
+  .pager .pg.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .help{color:var(--text-muted);max-width:800px;margin:-6px 0 22px}
+  .role-row{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-top:1px solid var(--border)}
+  .role-row:first-child{border-top:none}
+  .role-left{display:flex;flex-direction:column;gap:3px}
+  .role-name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+  .role-desc{color:var(--text-muted);font-size:13px;max-width:560px}
+  .role-meta{color:var(--text-faint);font-size:12px;margin-top:2px}
+  .toggle{position:relative;width:42px;height:24px;border-radius:var(--radius-pill);background:var(--border-strong);cursor:pointer;flex:0 0 42px;transition:background .15s}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+  .toggle.on{background:var(--accent)}.toggle.on::after{left:21px}
+
+  /* member drawer */
+  .overlay{position:fixed;inset:0;background:rgba(28,27,25,.34);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:580px;max-width:94vw;background:var(--canvas);border-left:1px solid var(--border);box-shadow:var(--shadow-pop);z-index:50;transform:translateX(100%);transition:transform .24s ease;display:flex;flex-direction:column}
+  .drawer.show{transform:translateX(0)}
+  .dr-head{padding:20px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:flex-start;gap:14px}
+  .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:0 0 44px}
+  .avatar.sq{border-radius:11px;background:var(--ar-bg);color:var(--ar-text)}
+  .dr-head .who{flex:1;min-width:0}
+  .dr-head .who .n{font-size:18px;font-weight:600}.dr-head .who .e{color:var(--text-muted);font-size:13px}
+  .dr-head .who .meta{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+  .dr-close{cursor:pointer;color:var(--text-faint);padding:4px;border-radius:6px}.dr-close:hover{background:var(--surface-2);color:var(--text)}
+  .dr-body{flex:1;overflow-y:auto;padding:22px 24px 30px}
+  .dr-foot{padding:14px 24px;border-top:1px solid var(--border);background:var(--surface);display:flex;justify-content:flex-end;gap:10px}
+  .btn{padding:9px 16px;border-radius:var(--radius-ctrl);font:inherit;font-weight:600;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .btn svg{width:15px;height:15px}
+  .btn.ghost{background:var(--surface);border-color:var(--border-strong);color:var(--text)}.btn.ghost:hover{background:var(--surface-2)}
+  .btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{filter:brightness(1.05)}
+  .btn.sm{padding:6px 11px;font-size:13px}
+  .sec{margin-bottom:24px}
+  .sec-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px}
+  .sec-h svg{width:14px;height:14px}
+  .sec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+  .summary{display:flex;align-items:center;gap:14px}
+  .summary .ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:0 0 54px}
+  .summary .big{font-size:16px;font-weight:600}.summary .sub{color:var(--text-muted);font-size:13px;margin-top:2px}
+  .callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--admin-text)}
+  .callout svg{width:18px;height:18px;flex:0 0 18px;margin-top:1px}.callout .ct{font-size:13px}.callout .ct b{display:block;margin-bottom:2px}
+  .callout a{color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+  .enforce{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .enforce .tagx{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:4px 10px}
+  .enforce .tagx svg{width:13px;height:13px}
+  .rowline{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--border);gap:12px}
+  .rowline:first-child{border-top:none}
+  .rowline .l{display:flex;align-items:center;gap:10px;min-width:0}
+  .rowline .l .ico{width:30px;height:30px;border-radius:8px;background:var(--ar-bg);color:var(--ar-text);display:grid;place-items:center;flex:0 0 30px}
+  .rowline .l .ico svg{width:15px;height:15px}
+  .rowline .l .t{font-weight:600}.rowline .l .d{color:var(--text-muted);font-size:12.5px}
+  .rowline .r{display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:13px;white-space:nowrap}
+  .gx{color:var(--text-faint);cursor:pointer;padding:4px;border-radius:6px}.gx:hover{background:var(--danger-bg);color:var(--danger-text)}
+  .rm{font:inherit;font-size:12.5px;font-weight:600;color:var(--text-muted);background:var(--surface);border:1px solid var(--border-strong);border-radius:7px;padding:4px 11px;cursor:pointer}
+  .rm:hover{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)}
+  .dr-close{font-size:17px;line-height:1;font-weight:500}
+  .empty-line{padding:14px 0;color:var(--text-faint);font-size:13px}
+  .hint{color:var(--text-muted);font-size:12.5px;margin-top:8px}
+  .addwrap{position:relative;margin-top:12px}
+  .pop{margin-top:8px;border:1px solid var(--border);border-radius:11px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden;display:none}
+  .pop.show{display:block}
+  .pop .po{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--border);cursor:pointer}
+  .pop .po:first-child{border-top:none}.pop .po:hover{background:var(--surface-2)}
+  .pop .po .pl{display:flex;align-items:center;gap:9px}
+  .pop-empty{padding:14px;color:var(--text-faint);font-size:13px;text-align:center}
+  .avatar.xs{width:26px;height:26px;min-width:26px;min-height:26px;font-size:11px;border-radius:50%;flex:0 0 26px}
+  .via{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);background:var(--ar-bg);color:var(--ar-text)}
+  .listsearch input{width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit;margin-bottom:6px}
+  .listsearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+  .eff{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-top:1px solid var(--border)}
+  .eff:first-child{border-top:none}
+  .eff .el{display:flex;align-items:center;gap:9px}
+  .eff .el .bld{width:24px;height:24px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;color:var(--text-faint)}
+  .eff .el .bld svg{width:12px;height:12px}
+  .tagchip{font-size:11px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:1px 8px}
+
+  /* new access role modal */
+  .m-overlay{position:fixed;inset:0;background:rgba(28,27,25,.42);opacity:0;pointer-events:none;transition:opacity .18s;z-index:60;display:grid;place-items:center}
+  .m-overlay.show{opacity:1;pointer-events:auto}
+  .modal{width:780px;max-width:94vw;height:78vh;max-height:680px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-pop);display:flex;flex-direction:column;overflow:hidden;transform:translateY(8px);transition:transform .18s}
+  .m-overlay.show .modal{transform:translateY(0)}
+  .m-head{padding:18px 22px;border-bottom:1px solid var(--border)}
+  .m-head .mt{font-size:17px;font-weight:600}.m-head .ms-sub{color:var(--text-muted);font-size:13px;margin-top:2px}
+  .m-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .m-count{font-size:13px;color:var(--text-muted)}.m-count b{color:var(--text)}
+  .m-foot-actions{display:flex;gap:10px}
+  .name-input{width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit}
+  .name-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+  .btn.danger-btn{background:var(--surface);border-color:var(--danger-border);color:var(--danger-text)}
+  .btn.danger-btn:hover{background:var(--danger-bg)}
+  .btn.danger-btn.armed{background:var(--danger-text);color:#fff;border-color:var(--danger-text)}
+  .f-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint);margin-bottom:8px}
+
+  /* breadcrumb */
+  .breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);margin-bottom:20px}
+  .breadcrumb .bc-link{cursor:pointer;font-weight:500}
+  .breadcrumb .bc-link:hover{color:var(--text)}
+  .breadcrumb .bc-sep{color:var(--text-faint)}
+  .breadcrumb .bc-cur{color:var(--text);font-weight:600}
+
+  /* role detail page */
+  .role-detail-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 38px;height:56px;background:var(--canvas);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;margin:-30px -38px 30px}
+  .role-detail-head .rdh-left{display:flex;align-items:center;gap:10px}
+  .role-detail-head .rdh-back{width:32px;height:32px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--text-muted);flex:0 0 32px}
+  .role-detail-head .rdh-back:hover{background:var(--surface-2)}
+  .role-detail-head .rdh-back svg{width:16px;height:16px}
+  .role-detail-head .rdh-title{font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .role-detail-head .rdh-actions{display:flex;gap:10px;align-items:center}
+
+  /* inner tabs (pill segmented) */
+  .inner-tabs{display:flex;gap:1px;background:var(--border);border-radius:9px;padding:2px;width:fit-content;margin-bottom:18px}
+  .inner-tab{padding:6px 14px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;user-select:none;transition:background .12s,color .12s}
+  .inner-tab:hover{color:var(--text)}
+  .inner-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(28,27,25,.1)}
+
+  /* clients tab */
+  .clients-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}
+  .clients-toolbar .ct-left{display:flex;align-items:center;gap:10px}
+  .clients-toolbar .ct-right{display:flex;align-items:center;gap:10px}
+  .ct-summary{font-size:13px;color:var(--text-muted)}
+  .ct-summary b{color:var(--text)}
+
+  /* client list rows */
+  .client-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);cursor:pointer;transition:background .1s}
+  .client-row:first-child{border-top:none}
+  .client-row:hover{background:var(--surface-2)}
+  .client-row .cbox{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex:0 0 18px;transition:background .1s,border-color .1s}
+  .client-row .cbox svg{width:12px;height:12px;display:none}
+  .client-row.checked .cbox{background:var(--accent);border-color:var(--accent)}
+  .client-row.checked .cbox svg{display:block}
+  .client-row .cn{flex:1;font-weight:500}
+  .client-row .cstatus{font-size:12.5px;color:var(--text-faint)}
+
+  /* members tab rows (same as rowline) */
+  .member-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-top:1px solid var(--border);gap:12px}
+  .member-row:first-child{border-top:none}
+  .member-row .ml{display:flex;align-items:center;gap:11px}
+  .member-row .mr{display:flex;align-items:center;gap:10px}
+
+  /* role detail sections */
+  .rd-sec-head{display:flex;align-items:flex-start;gap:20px;margin-bottom:12px}
+  .rd-sec-head>div:first-child{flex:1;min-width:0}
+  .rd-sec-head>.btn{flex:0 0 auto;margin-top:1px}
+  .rd-sec-title{font-size:15px;font-weight:600;margin-bottom:3px}
+  .rd-sec-desc{font-size:13px;color:var(--text-muted)}
+  .rd-bulk-link{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;white-space:nowrap}
+  .rd-bulk-link:hover{text-decoration:underline}
+
+  /* delete danger zone */
+  .danger-zone{margin-top:32px;padding:18px 20px;border:1px solid var(--danger-border);border-radius:12px;background:var(--danger-bg)}
+  .danger-zone .dz-title{font-weight:600;color:var(--danger-text);margin-bottom:4px}
+  .danger-zone .dz-desc{font-size:13px;color:var(--text-muted);margin-bottom:14px}
+
+  /* clients page */
+  .status-dot{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+  .status-dot::before{content:"";width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .status-dot.enabled{color:var(--admin-text)}.status-dot.enabled::before{background:var(--admin-text)}
+  .status-dot.disabled{color:var(--danger-text)}.status-dot.disabled::before{background:var(--danger-text)}
+  .teams-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:#5059C9;color:#fff;font-size:11px;font-weight:700;flex:0 0 26px}
+  .badge-legacy{font-size:11px;font-weight:600;color:#92600A;background:#FEF3C7;border:1px solid #FDE68A;padding:1px 8px;border-radius:var(--radius-pill);margin-left:6px}
+  .type-tag{display:inline-flex;align-items:center;font-size:12px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:2px 9px;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="ws"><div class="logo"><i data-lucide="sprout"></i></div><div class="name">Thread Production Slack</div><i data-lucide="chevron-down" class="chev" style="width:16px"></i></div>
+    <div><div class="nav-item"><i data-lucide="sliders-horizontal"></i>Assistive AI</div><div class="nav-item"><i data-lucide="sparkles"></i>Magic Agents</div><div class="nav-item"><i data-lucide="workflow"></i>Intelligence</div></div>
+    <div><div class="nav-label">Automation</div><div class="nav-item"><i data-lucide="shuffle"></i>Status Mapping</div><div class="nav-item"><i data-lucide="square-check-big"></i>Flows</div><div class="nav-item"><i data-lucide="clock"></i>Auto-dispatch</div></div>
+    <div><div class="nav-label">Communication</div><div class="nav-item"><i data-lucide="message-square"></i>Messenger</div><div class="nav-item"><i data-lucide="phone"></i>Voice</div><div class="nav-item" id="nav-clients" onclick="navigateTo('clients')"><i data-lucide="building-2"></i>Clients</div></div>
+    <div><div class="nav-label">General</div><div class="nav-item"><i data-lucide="settings"></i>Workspace</div><div class="nav-item"><i data-lucide="timer"></i>SLAs</div><div class="nav-item"><i data-lucide="target"></i>Plans &amp; Licenses</div><div class="nav-item active" id="nav-members" onclick="navigateTo('members')"><i data-lucide="user"></i>Members</div><div class="nav-item"><i data-lucide="cpu"></i>Integrations</div><div class="nav-item"><i data-lucide="shield"></i>Security Center</div><div class="nav-item"><i data-lucide="bar-chart-3"></i>Analytics</div><div class="nav-item"><i data-lucide="star"></i>Feedback</div></div>
+    <div><div class="nav-label">Your teams</div><div class="nav-item"><span class="emoji">😍</span>Alex's Team</div><div class="nav-item"><span class="emoji">🧁</span>Dispatch team members</div></div>
+    <div class="nav-spacer"></div>
+    <div class="nav-foot"><div class="nav-item"><i data-lucide="inbox"></i>Inbox</div><div class="nav-item"><i data-lucide="circle-help"></i>Help</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- ── top-level view: Members page ── -->
+      <div id="view-members">
+        <h1 class="page">Members</h1>
+        <div class="tabs" style="align-items:center">
+          <div class="tab active" data-tab="members" onclick="setTab('members')">Members</div>
+          <div class="tab" data-tab="access" onclick="setTab('access')">Access roles</div>
+          <div class="tab" data-tab="perms" onclick="setTab('perms')" style="display:none">Permission roles</div>
+          <div style="flex:1"></div>
+          <button id="new-ar-btn" class="btn primary sm" style="display:none;margin-bottom:6px" onclick="openNewAccessRole('members')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New access role</button>
+        </div>
+
+        <section id="tab-members">
+          <div class="toolbar">
+            <div class="inner-tabs" style="margin-bottom:0">
+              <div class="inner-tab active" id="mstate-all"     onclick="setMemberState('all')">All</div>
+              <div class="inner-tab"        id="mstate-active"  onclick="setMemberState('active')">Active</div>
+              <div class="inner-tab"        id="mstate-pending" onclick="setMemberState('pending')">Pending</div>
+              <div class="inner-tab"        id="mstate-deleted" onclick="setMemberState('deleted')">Deleted</div>
+            </div>
+            <div class="search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="memberSearch" placeholder="Search" oninput="renderMembers()"></div>
+          </div>
+          <div class="card"><table><thead><tr><th>Name</th><th>Permission role</th><th>Access roles</th><th>Client access</th><th>Source</th><th style="width:40px"></th></tr></thead><tbody id="memberRows"></tbody></table></div>
+          <div class="pager"><i data-lucide="chevron-left" style="width:16px"></i><div class="pg on">1</div><div class="pg">2</div><div class="pg">3</div><div class="pg">4</div><div class="pg">5</div><span>…</span><div class="pg">9</div><i data-lucide="chevron-right" style="width:16px"></i></div>
+        </section>
+
+        <section id="tab-access" style="display:none">
+          <div style="margin-bottom:14px">
+            <p class="help" style="margin:0">An access role is a named list of clients. Define it once, then assign it to members. A member sees a client if any access role they hold contains it.</p>
+          </div>
+          <div class="card"><table><thead><tr><th>Access role</th><th>Clients</th><th>Assigned to</th><th></th></tr></thead><tbody id="accessRows"></tbody></table></div>
+        </section>
+
+        <section id="tab-perms" style="display:none">
+          <p class="help">A permission role decides what a member can <b>do</b> in Thread. It is separate from client access. Turn on <b>Unrestricted client access</b> for a role that should see every client regardless of access roles, normally just Admin. Everyone else starts with no access and only reaches clients through the access roles they hold. Enforced everywhere: Views, Super Magic, and the MCP.</p>
+          <div class="card" id="permRows"></div>
+        </section>
+      </div>
+
+      <!-- ── nested view: access role detail page ── -->
+      <div id="view-role-detail" style="display:none;flex-direction:column;min-height:calc(100vh - 56px)">
+        <div class="role-detail-head">
+          <div class="rdh-left">
+            <div class="rdh-back" onclick="goBackToAccess()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+            <div class="rdh-title" id="rd-title"></div>
+          </div>
+          <div class="rdh-actions">
+            <button class="btn primary sm" onclick="goBackToAccess()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 18 4 13"/></svg>Save</button>
+            <button class="btn ghost sm" id="rd-more-btn" onclick="openRDMenu(event)" style="width:32px;height:32px;padding:0;flex-shrink:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></button>
+          </div>
+        </div>
+
+        <!-- clients section -->
+        <div style="margin-bottom:32px;flex:0 0 auto">
+          <div class="rd-sec-head">
+            <div>
+              <div class="rd-sec-title">Clients</div>
+            </div>
+          </div>
+          <div class="clients-toolbar" style="margin-bottom:10px">
+            <div class="ct-left">
+              <div class="search" style="width:240px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="rd-client-search" placeholder="Find clients" oninput="rdClientPage=1;renderRDClients()"></div>
+            </div>
+          </div>
+          <div class="card" style="overflow:hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--header-tint)">
+              <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="rdToggleSelectAll()">
+                <div id="rd-master-cbox" style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex:0 0 18px"></div>
+                <span id="rd-master-label" style="font-size:12.5px;font-weight:600;color:var(--text-muted)">Select all</span>
+              </div>
+              <span style="font-size:12.5px;color:var(--text-muted)" id="rd-client-summary"></span>
+            </div>
+            <div id="rd-clients-list" style="min-height:180px;max-height:calc(40vh - 88px);overflow-y:auto"></div>
+            <div id="rd-clients-pager" class="pager" style="margin-top:0;padding:10px 16px;border-top:1px solid var(--border);background:var(--canvas)"></div>
+          </div>
+        </div>
+
+        <!-- members section -->
+        <div style="flex:1;display:flex;flex-direction:column;min-height:280px;padding-bottom:40px">
+          <div class="rd-sec-head">
+            <div>
+              <div class="rd-sec-title">Members with access</div>
+              <div class="rd-sec-desc">These members can see clients in this role. Admins always have full access and aren't listed here.</div>
+            </div>
+            <button class="btn ghost sm" id="rd-members-add-btn" onclick="openMemberPicker()" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add members</button>
+          </div>
+          <div class="card" id="rd-members-list" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column"></div>
+        </div>
+      </div>
+
+      <!-- ── member detail page ── -->
+      <div id="view-member-detail" style="display:none;flex-direction:column;min-height:calc(100vh - 56px)">
+        <div class="role-detail-head">
+          <div class="rdh-left">
+            <div class="rdh-back" onclick="goBackToMembers()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+            <div class="avatar xs" id="md-avatar-sm" style="font-size:11px"></div>
+            <div class="rdh-title" id="md-title"></div>
+          </div>
+          <div class="rdh-actions">
+            <button class="btn primary sm" onclick="goBackToMembers()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 18 4 13"/></svg>Save changes</button>
+          </div>
+        </div>
+
+        <!-- member identity card -->
+        <div style="margin-bottom:28px;flex:0 0 auto">
+          <div class="card" style="padding:20px 22px;display:flex;align-items:center;gap:18px">
+            <div class="avatar" id="md-avatar-lg" style="width:52px;height:52px;min-width:52px;font-size:19px;flex:0 0 52px"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:17px;font-weight:600;letter-spacing:-.01em" id="md-name"></div>
+              <div style="color:var(--text-muted);font-size:13px;margin-top:2px" id="md-email"></div>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap" id="md-meta"></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="md-enforce"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- sections -->
+        <div style="flex:1;min-height:0;padding-bottom:48px" id="md-body"></div>
+      </div>
+
+      <!-- ── clients page ── -->
+      <div id="view-clients" style="display:none">
+        <h1 class="page">Clients</h1>
+        <div class="tabs" style="align-items:center">
+          <div class="tab active" data-ctab="companies" onclick="setClientsTab('companies')">Companies</div>
+          <div class="tab" data-ctab="contacts" onclick="setClientsTab('contacts')">Contacts</div>
+          <div class="tab" data-ctab="access" onclick="setClientsTab('access')">Member access</div>
+          <div style="flex:1"></div>
+          <button id="new-ca-btn" class="btn primary sm" style="display:none;margin-bottom:6px" onclick="openNewAccessRole('clients')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New access role</button>
+        </div>
+
+        <section id="ctab-companies">
+          <div class="toolbar" style="margin-bottom:14px">
+            <div></div>
+            <div class="search" style="width:240px"><i data-lucide="search"></i><input id="clientSearch" placeholder="Search" oninput="renderClients()"></div>
+          </div>
+          <div class="card">
+            <table>
+              <thead><tr><th>Name</th><th>Status</th><th>Types</th><th>Messenger</th><th>Service Bot</th></tr></thead>
+              <tbody id="clientRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ctab-contacts" style="display:none">
+          <div style="padding:40px;text-align:center;color:var(--text-faint);font-size:13px">Contacts tab — not in scope for this prototype.</div>
+        </section>
+
+        <section id="ctab-access" style="display:none">
+          <div style="margin-bottom:14px">
+            <p class="help" style="margin:0">An access role is a named list of clients. Define it once, then assign it to members. A member sees a client if any access role they hold contains it.</p>
+          </div>
+          <div class="card"><table><thead><tr><th>Access role</th><th>Clients</th><th>Assigned to</th><th></th></tr></thead><tbody id="accessRowsClients"></tbody></table></div>
+        </section>
+      </div>
+
+    </div><!-- /main-inner -->
+  </main>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeMemberDrawer()"></div>
+
+<!-- member drawer (kept for member detail) -->
+<div class="drawer" id="memberDrawer">
+  <div class="dr-head">
+    <div class="avatar" id="drAvatar"></div>
+    <div class="who"><div class="n" id="drName"></div><div class="e" id="drEmail"></div><div class="meta" id="drMeta"></div></div>
+    <div class="dr-close" onclick="closeMemberDrawer()" title="Close">✕</div>
+  </div>
+  <div class="dr-body" id="drBody"></div>
+  <div class="dr-foot"><button class="btn ghost" onclick="closeMemberDrawer()">Cancel</button><button class="btn primary" onclick="closeMemberDrawer()">Save changes</button></div>
+</div>
+
+<!-- new access role modal -->
+<div class="m-overlay" id="nameOverlay">
+  <div class="modal" style="height:auto;max-height:none;width:440px">
+    <div class="m-head"><div class="mt">New access role</div><div class="ms-sub">Give it a name. You'll add clients on the next screen.</div></div>
+    <div style="padding:20px 22px 6px">
+      <div class="f-label" style="margin-bottom:8px">Name</div>
+      <input id="nameInput" class="name-input" placeholder="e.g. West region book" onkeydown="if(event.key==='Enter')createAccessRole()" />
+      <div id="nameErr" style="color:var(--danger-text);font-size:12.5px;margin-top:8px;display:none"></div>
+    </div>
+    <div class="m-foot"><div></div><div class="m-foot-actions"><button class="btn ghost" onclick="closeNameModal()">Cancel</button><button class="btn primary" onclick="createAccessRole()">Create &amp; continue</button></div></div>
+  </div>
+</div>
+
+<!-- add members modal -->
+<div class="m-overlay" id="memberPickerOverlay">
+  <div class="modal" style="width:560px;display:flex;flex-direction:column;min-height:560px;height:min(85vh,760px);max-height:min(85vh,760px)">
+    <div class="m-head">
+      <div class="mt">Add members</div>
+      <div class="ms-sub" id="mpSub"></div>
+    </div>
+    <div style="padding:12px 16px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+      <div style="position:relative;flex:0 0 240px;width:240px">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-faint);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="mpSearch" style="width:100%;padding:8px 12px 8px 33px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit" placeholder="Find members" oninput="renderMemberPicker()">
+      </div>
+      <div style="position:relative;flex:0 0 auto">
+        <select id="mpTeamFilter" onchange="renderMemberPicker()" style="width:auto;max-width:200px;padding:7px 26px 7px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit;font-size:13.5px;background:var(--surface);color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <option value="">All</option>
+        </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-muted);pointer-events:none"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div style="padding:6px 10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div id="mpSelectAll" onclick="mpToggleSelectAll()" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer">
+          <div id="mpSelectAllBox" style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex:0 0 18px"></div>
+          <span id="mpSelectAllLabel" style="font-size:13px;font-weight:600;color:var(--text-muted)">Select all</span>
+        </div>
+        <span style="font-size:12.5px;color:var(--text-muted);padding-right:10px"><b id="mpCount">0</b> selected</span>
+      </div>
+    </div>
+    <div id="mpList" style="flex:1;min-height:0;overflow-y:auto;padding:6px 10px"></div>
+    <div class="m-foot" style="justify-content:flex-end">
+      <div class="m-foot-actions">
+        <button class="btn ghost" onclick="closeMemberPicker()">Cancel</button>
+        <button class="btn primary" id="mpApply" onclick="applyMemberPicker()">Add members</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- assign access role modal -->
+<div class="m-overlay" id="arPickerOverlay">
+  <div class="modal" style="width:480px;display:flex;flex-direction:column;height:min(75vh,640px);max-height:min(75vh,640px)">
+    <div class="m-head">
+      <div class="mt">Assign access role</div>
+      <div class="ms-sub" id="arpSub"></div>
+    </div>
+    <div style="padding:12px 16px 8px;border-bottom:1px solid var(--border)">
+      <div style="position:relative">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-faint);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="arpSearch" style="width:100%;padding:8px 12px 8px 33px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit" placeholder="Find access role" oninput="renderARPicker()">
+      </div>
+    </div>
+    <div style="padding:6px 10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div id="arpSelectAll" onclick="arpToggleSelectAll()" style="display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer">
+          <div id="arpSelectAllBox" style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex:0 0 18px"></div>
+          <span id="arpSelectAllLabel" style="font-size:13px;font-weight:600;color:var(--text-muted)">Select all</span>
+        </div>
+        <span style="font-size:12.5px;color:var(--text-muted);padding-right:10px"><b id="arpCount">0</b> selected</span>
+      </div>
+    </div>
+    <div id="arpList" style="flex:1;min-height:0;overflow-y:auto;padding:6px 10px"></div>
+    <div class="m-foot" style="justify-content:flex-end">
+      <div class="m-foot-actions">
+        <button class="btn ghost" onclick="closeARPicker()">Cancel</button>
+        <button class="btn primary" id="arpApply" onclick="applyARPicker()">Assign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function drawIcons(){try{if(window.lucide&&lucide.createIcons){lucide.createIcons();}}catch(e){}}
+window.addEventListener("load",drawIcons);
+
+const CHECK_SVG=`<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="1.5,6 4.5,9.5 10.5,2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_PLUS=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+const ICON_TRASH=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`;
+const ICON_CHECK=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 18 4 13"/></svg>`;
+
+/* ---------------- data ---------------- */
+const PREFIX=["Acme","Globex","Initech","Umbrella","Soylent","Wayne","Stark","Wonka","Hooli","Vandelay","Nakatomi","Cyberdyne","Massive","Tyrell","Oscorp","Prestige","Northwind","Dunder","Bluth","Gekko"];
+const CLIENTS=[];
+for(let i=0;i<240;i++){CLIENTS.push({name:PREFIX[i%PREFIX.length]+" "+String(Math.floor(i/PREFIX.length)+1).padStart(2,"0")});}
+const CMAP=new Map(CLIENTS.map(c=>[c.name,c]));
+const TOTAL=CLIENTS.length;
+const names=arr=>arr.map(c=>c.name);
+
+const PERMISSION_ROLES={
+  "Admin":{unrestricted:true,desc:"Full access to the Thread admin. Manages members, integrations and settings."},
+  "Team Admin":{unrestricted:false,desc:"Manages their team's members and work, scoped to assigned clients."},
+  "Member":{unrestricted:false,desc:"Standard technician. Works tickets for the clients they're assigned to."}
+};
+
+const ACCESS_ROLES={
+  "West book":      {clients: names(CLIENTS.slice(0,60))},
+  "East book":      {clients: names(CLIENTS.slice(60,120))},
+  "Healthcare book":{clients: names(CLIENTS.slice(120,150))},
+  "Acme pod":       {clients: CLIENTS.filter(c=>c.name.startsWith("Acme")).map(c=>c.name)}
+};
+
+const TEAMS=["Alex's Team","Dispatch Team","Support Team","Engineering Team"];
+
+const MEMBERS=[
+  {name:"Vyacheslav Alayev",  email:"vyacheslav@chatgenie.io",    role:"Admin",      accessRoles:[],                            state:"active",  team:"Alex's Team"},
+  {name:"Andrey Esin",        email:"andrey@appliedlabs.io",      role:"Team Admin", accessRoles:["West book"],                 state:"active",  team:"Alex's Team"},
+  {name:"Ruslan Applied",     email:"ruslan+15@appliedlabs.io",   role:"Member",     accessRoles:["Healthcare book","Acme pod"],state:"pending", team:"Support Team"},
+  {name:"Nazim Kurtametov",   email:"nazim@chatgenie.io",         role:"Team Admin", accessRoles:["East book"],                 state:"active",  team:"Dispatch Team"},
+  {name:"Samandar M",         email:"samandar@chatgenie.io",      role:"Member",     accessRoles:[],                            state:"deleted", team:"Dispatch Team"},
+  {name:"Bositkhon Shoumarov",email:"bositkhon@chatgenie.io",     role:"Member",     accessRoles:["West book"],                 state:"active",  team:"Engineering Team"},
+  {name:"Lindsey Todd",       email:"lindsey@getthread.com",      role:"Member",     accessRoles:["Acme pod"],                  state:"pending", team:"Support Team"},
+  {name:"Spencer Wong",       email:"spencer@getthread.com",      role:"Admin",      accessRoles:[],                            state:"active",  team:"Engineering Team"},
+  {name:"Marcus Rivera",      email:"marcus@getthread.com",       role:"Member",     accessRoles:["West book"],                 state:"active",  team:"Alex's Team"},
+  {name:"Priya Nair",         email:"priya@chatgenie.io",         role:"Team Admin", accessRoles:["East book","Acme pod"],      state:"active",  team:"Support Team"},
+  {name:"James Okafor",       email:"james@appliedlabs.io",       role:"Member",     accessRoles:[],                            state:"pending", team:"Dispatch Team"},
+  {name:"Sofia Delgado",      email:"sofia@getthread.com",        role:"Member",     accessRoles:["Healthcare book"],           state:"active",  team:"Engineering Team"},
+  {name:"Ethan Blackwell",    email:"ethan@chatgenie.io",         role:"Admin",      accessRoles:[],                            state:"active",  team:"Alex's Team"},
+  {name:"Amara Osei",         email:"amara@appliedlabs.io",       role:"Member",     accessRoles:["West book","East book"],     state:"active",  team:"Support Team"},
+  {name:"Daniel Kim",         email:"daniel@getthread.com",       role:"Member",     accessRoles:[],                            state:"deleted", team:"Dispatch Team"},
+  {name:"Chloe Martineau",    email:"chloe@chatgenie.io",         role:"Team Admin", accessRoles:["Acme pod"],                  state:"active",  team:"Engineering Team"},
+  {name:"Tobias Gruber",      email:"tobias@appliedlabs.io",      role:"Member",     accessRoles:["Healthcare book"],           state:"pending", team:"Alex's Team"},
+  {name:"Fatima Al-Rashid",   email:"fatima@getthread.com",       role:"Member",     accessRoles:[],                            state:"active",  team:"Support Team"},
+  {name:"Noah Petersen",      email:"noah@chatgenie.io",          role:"Member",     accessRoles:["East book"],                 state:"active",  team:"Dispatch Team"},
+  {name:"Isabel Fontaine",    email:"isabel@appliedlabs.io",      role:"Team Admin", accessRoles:["West book","Healthcare book"],state:"active", team:"Engineering Team"},
+  {name:"Kwame Asante",       email:"kwame@getthread.com",        role:"Member",     accessRoles:[],                            state:"pending", team:"Alex's Team"},
+  {name:"Yuki Tanaka",        email:"yuki@chatgenie.io",          role:"Member",     accessRoles:["Acme pod"],                  state:"active",  team:"Support Team"},
+  {name:"Lena Hofmann",       email:"lena@appliedlabs.io",        role:"Member",     accessRoles:["East book"],                 state:"deleted", team:"Dispatch Team"},
+  {name:"Carlos Vega",        email:"carlos@getthread.com",       role:"Admin",      accessRoles:[],                            state:"active",  team:"Engineering Team"},
+  {name:"Nia Johnson",        email:"nia@chatgenie.io",           role:"Member",     accessRoles:["West book"],                 state:"active",  team:"Alex's Team"},
+  {name:"Ravi Sharma",        email:"ravi@appliedlabs.io",        role:"Member",     accessRoles:["Healthcare book","East book"],state:"pending",team:"Support Team"},
+  {name:"Elise Bernard",      email:"elise@getthread.com",        role:"Team Admin", accessRoles:[],                            state:"active",  team:"Dispatch Team"},
+  {name:"Omar Farooq",        email:"omar@chatgenie.io",          role:"Member",     accessRoles:["Acme pod"],                  state:"active",  team:"Engineering Team"}
+];
+
+const AVCOLORS=["#7C93B5","#5FA17C","#C97B86","#D4A15E","#8B7CC9","#5B9BB0","#B0795F","#6FB07C"];
+const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const avColor=n=>AVCOLORS[n.split("").reduce((a,c)=>a+c.charCodeAt(0),0)%AVCOLORS.length];
+const esc=s=>s.replace(/'/g,"\\'");
+
+/* ---------------- effective access ---------------- */
+function effective(m){
+  if(PERMISSION_ROLES[m.role].unrestricted) return {unrestricted:true,list:[]};
+  const map=new Map();
+  (m.accessRoles||[]).forEach(ar=>(ACCESS_ROLES[ar]?.clients||[]).forEach(c=>{if(!map.has(c))map.set(c,ar);}));
+  return {unrestricted:false,list:[...map.entries()].map(([c,ar])=>({client:c,via:ar})).sort((a,b)=>a.client.localeCompare(b.client))};
+}
+function permBadge(r){const c=r==="Admin"?"b-admin":r==="Team Admin"?"b-teamadmin":"b-member";return `<span class="badge ${c}">${r}</span>`;}
+function arBadge(n){return `<span class="badge b-ar">${n}</span>`;}
+
+/* ---------------- member state filter ---------------- */
+let curMemberState='all';
+function setMemberState(s){
+  curMemberState=s;
+  ['all','active','pending','deleted'].forEach(k=>document.getElementById('mstate-'+k).classList.toggle('active',k===s));
+  renderMembers();
+}
+
+/* ---------------- members list ---------------- */
+function accessCell(m){
+  const e=effective(m);
+  if(e.unrestricted) return `<span class="acc all">All clients</span>`;
+  if(!e.list.length) return `<span class="acc none">No access</span>`;
+  return `<span class="acc some">${e.list.length} clients</span>`;
+}
+function renderMembers(){
+  const q=(document.getElementById("memberSearch").value||"").toLowerCase();
+  document.getElementById("memberRows").innerHTML=MEMBERS.filter(m=>(curMemberState==='all'||m.state===curMemberState)&&(m.name.toLowerCase().includes(q)||m.email.toLowerCase().includes(q))).map(m=>{
+    const i=MEMBERS.indexOf(m);
+    const ars=m.accessRoles.length?`<div class="roles-inline">${m.accessRoles.map(arBadge).join("")}</div>`:`<span class="muted-sm">None</span>`;
+    return `<tr onclick="openMember(${i})">
+      <td><div class="nm">${m.name}</div><div class="em">${m.email}</div></td>
+      <td>${permBadge(m.role)}</td>
+      <td>${ars}</td>
+      <td>${accessCell(m)}</td>
+      <td class="src"><i data-lucide="slack"></i></td>
+      <td style="width:40px;padding-right:12px;text-align:right" onclick="event.stopPropagation()">
+        <button class="ar-more" onclick="openMemberRowMenu(event,${i})">${MORE_SVG}</button>
+      </td>
+    </tr>`;
+  }).join("");
+  drawIcons();
+}
+
+let memberRowMenuIdx=null, _mrSubTimer=null;
+
+function openMemberRowMenu(e,idx){
+  e.stopPropagation();
+  closeMemberRowMenu();
+  memberRowMenuIdx=idx;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const backdrop=document.createElement("div");
+  backdrop.className="ar-backdrop";backdrop.id="member-row-backdrop";backdrop.onclick=closeMemberRowMenu;
+  const menu=document.createElement("div");
+  menu.className="ar-menu";menu.id="member-row-menu";
+  menu.style.top=(rect.bottom+4)+"px";
+  menu.style.right=(window.innerWidth-rect.right)+"px";
+  menu.style.minWidth="200px";
+  const CHEV=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;color:var(--text-faint);flex-shrink:0;margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>`;
+  menu.innerHTML=`
+    <div class="ar-menu-item" onclick="closeMemberRowMenu();openMember(${idx})" onmouseenter="hideMrSub()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>View member
+    </div>
+    <div class="ar-menu-item" id="mrsi-access" style="justify-content:space-between"
+      onmouseenter="showMrSub('access',this,${idx})" onmouseleave="scheduleMrSubHide()">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Change access role
+      </div>${CHEV}
+    </div>
+    <div class="ar-menu-item" id="mrsi-perm" style="justify-content:space-between"
+      onmouseenter="showMrSub('perm',this,${idx})" onmouseleave="scheduleMrSubHide()">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg>Change permission role
+      </div>${CHEV}
+    </div>`;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(menu);
+}
+
+function showMrSub(type, anchor, idx){
+  cancelMrSubHide();
+  const old=document.getElementById("member-row-sub");if(old)old.remove();
+  const m=MEMBERS[idx];
+  const CHECK=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;color:var(--accent);flex-shrink:0"><polyline points="20 6 9 18 4 13"/></svg>`;
+  const sub=document.createElement("div");
+  sub.className="ar-menu";sub.id="member-row-sub";
+  sub.style.minWidth="210px";sub.style.maxHeight="320px";sub.style.overflowY="auto";
+  sub.onmouseenter=cancelMrSubHide;
+  sub.onmouseleave=scheduleMrSubHide;
+  if(type==="perm"){
+    sub.innerHTML=["Admin","Team Admin","Member"].map(r=>`
+      <div class="ar-menu-item" onclick="setMemberRoleFromMenu(${idx},'${r}')" style="justify-content:space-between">
+        <span>${r}</span>${m.role===r?CHECK:""}
+      </div>`).join("");
+  } else {
+    const entries=Object.entries(ACCESS_ROLES);
+    sub.innerHTML=entries.length?entries.map(([ar,cfg])=>{
+      const on=m.accessRoles.includes(ar);
+      return `<div class="ar-menu-item" onclick="toggleARFromMenu(${idx},'${esc(ar)}')" style="justify-content:space-between;gap:10px">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ar}</span>
+        ${on?CHECK:`<span style="width:13px"></span>`}
+      </div>`;
+    }).join(""):`<div style="padding:8px 12px;font-size:12.5px;color:var(--text-faint)">No access roles defined</div>`;
+  }
+  // position: right of anchor, aligned to top; flip left if off-screen
+  const aRect=anchor.getBoundingClientRect();
+  const estW=220;
+  const left=aRect.right+4+estW>window.innerWidth?aRect.left-estW-4:aRect.right+4;
+  sub.style.position="fixed";
+  sub.style.top=aRect.top+"px";
+  sub.style.left=left+"px";
+  document.body.appendChild(sub);
+  // clamp vertical if off-screen
+  const sRect=sub.getBoundingClientRect();
+  if(sRect.bottom>window.innerHeight-8) sub.style.top=(aRect.top-(sRect.bottom-window.innerHeight+8))+"px";
+}
+
+function hideMrSub(){
+  const s=document.getElementById("member-row-sub");if(s)s.remove();
+}
+function scheduleMrSubHide(){_mrSubTimer=setTimeout(hideMrSub,140);}
+function cancelMrSubHide(){if(_mrSubTimer){clearTimeout(_mrSubTimer);_mrSubTimer=null;}}
+
+function closeMemberRowMenu(){
+  hideMrSub();
+  const m=document.getElementById("member-row-menu");if(m)m.remove();
+  const b=document.getElementById("member-row-backdrop");if(b)b.remove();
+  memberRowMenuIdx=null;
+}
+function setMemberRoleFromMenu(idx,role){
+  MEMBERS[idx].role=role;
+  hideMrSub();
+  closeMemberRowMenu();
+  renderMembers();
+  if(curMember===idx) refreshMemberHeader();
+}
+function toggleARFromMenu(idx,ar){
+  const m=MEMBERS[idx];
+  if(m.accessRoles.includes(ar)) m.accessRoles=m.accessRoles.filter(x=>x!==ar);
+  else m.accessRoles.push(ar);
+  // re-render submenu in place
+  const anchor=document.getElementById("mrsi-access");
+  if(anchor) showMrSub("access",anchor,idx);
+  renderMembers();
+  if(curMember===idx) renderMemberBody();
+}
+
+/* ---------------- access roles table ---------------- */
+const MORE_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>`;
+function accessRoleRows(context){
+  return Object.entries(ACCESS_ROLES).map(([n,cfg])=>{
+    const mc=MEMBERS.filter(m=>m.accessRoles.includes(n)).length;
+    return `<tr onclick="openRoleDetail('${esc(n)}','${context}')">
+      <td><div class="nm">${n}</div></td>
+      <td><span class="acc some">${cfg.clients.length} clients</span></td>
+      <td class="em">${mc} member${mc!==1?"s":""}</td>
+      <td style="text-align:right;width:40px;padding-right:12px" onclick="event.stopPropagation()">
+        <button class="ar-more" onclick="openARMenu(event,'${esc(n)}','${context}')">${MORE_SVG}</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function openARMenu(e,name,context){
+  e.stopPropagation();
+  closeARMenu();
+  const rect=e.currentTarget.getBoundingClientRect();
+  const backdrop=document.createElement("div");
+  backdrop.className="ar-backdrop";
+  backdrop.id="ar-backdrop";
+  backdrop.onclick=closeARMenu;
+  const menu=document.createElement("div");
+  menu.className="ar-menu";
+  menu.id="ar-menu";
+  menu.style.top=(rect.bottom+4)+"px";
+  menu.style.left=(rect.right-144)+"px";
+  menu.innerHTML=`
+    <div class="ar-menu-item" onclick="closeARMenu();openRoleDetail('${esc(name)}','${context}')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+    </div>
+    <div class="ar-menu-item danger" onclick="closeARMenu();deleteAccessRoleByName('${esc(name)}','${context}')">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>Delete
+    </div>`;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(menu);
+}
+function closeARMenu(){
+  const m=document.getElementById("ar-menu");if(m)m.remove();
+  const b=document.getElementById("ar-backdrop");if(b)b.remove();
+}
+function deleteAccessRoleByName(name,context){
+  if(!ACCESS_ROLES[name])return;
+  delete ACCESS_ROLES[name];
+  MEMBERS.forEach(m=>{m.accessRoles=m.accessRoles.filter(r=>r!==name)});
+  if(context==="clients"){renderAccessClients();}else{renderAccess();}
+}
+function renderAccess(){
+  document.getElementById("accessRows").innerHTML=accessRoleRows("members");
+  drawIcons();
+}
+function renderAccessClients(){
+  document.getElementById("accessRowsClients").innerHTML=accessRoleRows("clients");
+  drawIcons();
+}
+
+/* ---------------- permission roles ---------------- */
+function renderPerms(){
+  document.getElementById("permRows").innerHTML=Object.entries(PERMISSION_ROLES).map(([name,cfg])=>{
+    const count=MEMBERS.filter(m=>m.role===name).length;
+    return `<div class="role-row"><div class="role-left"><div class="role-name">${permBadge(name)}</div><div class="role-desc">${cfg.desc}</div><div class="role-meta">${count} member${count!==1?"s":""} · ${cfg.unrestricted?"Sees all clients":"Scoped by access roles"}</div></div><div class="toggle ${cfg.unrestricted?"on":""}" onclick="togglePerm('${esc(name)}')"></div></div>`;
+  }).join("");
+}
+function togglePerm(n){PERMISSION_ROLES[n].unrestricted=!PERMISSION_ROLES[n].unrestricted;renderPerms();}
+
+/* ---------------- top-level tabs ---------------- */
+function setTab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));
+  ["members","access","perms"].forEach(k=>document.getElementById("tab-"+k).style.display=k===t?"":"none");
+  document.getElementById("new-ar-btn").style.display=t==="access"?"":"none";
+  if(t==="members")renderMembers();else if(t==="access")renderAccess();else renderPerms();
+}
+
+/* ---------------- client data ---------------- */
+const CLIENT_TYPES=["Customer","Vendor","Partner","Prospect","At Risk"];
+const CLIENTS_DATA=[
+  {name:"MakerA",        status:"Active",  types:[],           messenger:"enabled",  bot:"teams"},
+  {name:"nanoweb",       status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Zapier",        status:"Active",  types:["Partner"],  messenger:"enabled",  bot:"teams-legacy"},
+  {name:"ACME CORP",     status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Boss Corp",     status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Bruno Inc",     status:"Inactive",types:["At Risk"],  messenger:"disabled", bot:"teams"},
+  {name:"CameronCorp",   status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams-legacy"},
+  {name:"ConnectWise",   status:"Active",  types:["Vendor"],   messenger:"enabled",  bot:"teams-legacy"},
+  {name:"Crazy Commerce",status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Demo Corp",     status:"Active",  types:["Partner"],  messenger:"enabled",  bot:"teams-legacy"},
+  {name:"Globex",        status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Initech",       status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams-legacy"},
+  {name:"KristofCorp",   status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams-legacy"},
+  {name:"Nakatomi",      status:"Inactive",types:["At Risk"],  messenger:"disabled", bot:""},
+  {name:"Oscorp",        status:"Active",  types:["Prospect"], messenger:"enabled",  bot:""},
+  {name:"Prestige Co",   status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"SlackBotMan",   status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Stark Industries",status:"Active",types:["Partner"],  messenger:"enabled",  bot:"teams"},
+  {name:"Tyrell Corp",   status:"Active",  types:["Customer"], messenger:"disabled", bot:""},
+  {name:"Vandelay",      status:"Active",  types:["Customer"], messenger:"enabled",  bot:"teams"},
+  {name:"Wayne Enterprises",status:"Active",types:["Partner"], messenger:"enabled",  bot:"teams-legacy"},
+  {name:"Wonka LLC",     status:"Inactive",types:["At Risk"],  messenger:"disabled", bot:""},
+];
+
+function teamsIcon(variant){
+  if(!variant) return "";
+  const legacy=variant==="teams-legacy"?`<span class="badge-legacy">Legacy</span>`:"";
+  return `<div style="display:inline-flex;align-items:center;gap:6px"><div class="teams-icon">T</div>${legacy}</div>`;
+}
+
+/* ---------------- clients render ---------------- */
+function renderClients(){
+  const q=(document.getElementById("clientSearch").value||"").toLowerCase();
+  document.getElementById("clientRows").innerHTML=CLIENTS_DATA
+    .filter(c=>c.name.toLowerCase().includes(q))
+    .map(c=>`<tr>
+      <td><div class="nm">${c.name}</div></td>
+      <td><span style="color:var(--text-muted);font-size:13px">${c.status}</span></td>
+      <td>${c.types.map(t=>`<span class="type-tag">${t}</span>`).join("")}</td>
+      <td><span class="status-dot ${c.messenger}">${c.messenger==="enabled"?"Enabled":"Disabled"}</span></td>
+      <td>${teamsIcon(c.bot)}</td>
+    </tr>`).join("");
+  drawIcons();
+}
+
+function setClientsTab(t){
+  document.querySelectorAll("[data-ctab]").forEach(x=>x.classList.toggle("active",x.dataset.ctab===t));
+  ["companies","contacts","access"].forEach(k=>document.getElementById("ctab-"+k).style.display=k===t?"":"none");
+  document.getElementById("new-ca-btn").style.display=t==="access"?"":"none";
+  if(t==="access") renderAccessClients();
+}
+
+/* ---------------- top-level navigation ---------------- */
+function navigateTo(page){
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("nav-"+page).classList.add("active");
+  showView(page);
+  if(page==="clients") renderClients();
+  if(page==="members"){ setTab("members"); renderMembers(); }
+}
+
+/* ---------------- navigation: members ↔ role detail ── */
+function showView(v){
+  document.getElementById("view-members").style.display=v==="members"?"":"none";
+  document.getElementById("view-role-detail").style.display=v==="role"?"flex":"none";
+  document.getElementById("view-member-detail").style.display=v==="member"?"flex":"none";
+  document.getElementById("view-clients").style.display=v==="clients"?"":"none";
+}
+
+/* ---------------- role detail page ---------------- */
+let curRoleDetail=null, rdDeleteArmed=false, rdContext='members';
+
+function openRoleDetail(name, context='members'){
+  curRoleDetail=name;rdDeleteArmed=false;rdContext=context;rdClientPage=1;
+  document.getElementById("rd-title").textContent=name;
+  rdDeleteArmed=false;
+  document.getElementById("rd-client-search").value="";
+  updateRDSub();
+  renderRDClients();
+  renderRDMembers();
+  showView("role");
+  window.scrollTo(0,0);
+}
+
+function goBackToAccess(){
+  if(rdContext==="clients"){
+    showView("clients");
+    setClientsTab("access");
+  } else {
+    showView("members");
+    setTab("access");
+    renderAccess();
+  }
+}
+
+function updateRDSub(){
+  const el=document.getElementById("rd-sub");
+  if(!el)return;
+  const cfg=ACCESS_ROLES[curRoleDetail];
+  const mc=MEMBERS.filter(m=>m.accessRoles.includes(curRoleDetail)).length;
+  el.textContent=`${cfg.clients.length} client${cfg.clients.length!==1?"s":""} · ${mc} member${mc!==1?"s":""}`;
+}
+
+
+/* clients panel */
+let rdClientPage=1;
+let rdPageSize=50;
+
+function rdFilteredClients(){
+  const q=(document.getElementById("rd-client-search").value||"").toLowerCase();
+  return CLIENTS.filter(c=>c.name.toLowerCase().includes(q));
+}
+
+function rdPageClients(filtered){
+  return filtered.slice((rdClientPage-1)*rdPageSize, rdClientPage*rdPageSize);
+}
+
+function renderRDClients(){
+  const cfg=ACCESS_ROLES[curRoleDetail];
+  const filtered=rdFilteredClients();
+  const totalPages=Math.max(1,Math.ceil(filtered.length/rdPageSize));
+  if(rdClientPage>totalPages)rdClientPage=1;
+  const pageClients=rdPageClients(filtered);
+
+  document.getElementById("rd-client-summary").innerHTML=`<b>${cfg.clients.length}</b> of ${TOTAL} clients selected`;
+
+  const allPageSelected=pageClients.length>0&&pageClients.every(c=>cfg.clients.includes(c.name));
+  const nonePageSelected=pageClients.every(c=>!cfg.clients.includes(c.name));
+  const mcbox=document.getElementById("rd-master-cbox");
+  const mlabel=document.getElementById("rd-master-label");
+  if(allPageSelected){
+    mcbox.style.background="var(--accent)";mcbox.style.borderColor="var(--accent)";
+    mcbox.innerHTML=CHECK_SVG;
+    mlabel.textContent="Deselect all";
+  } else {
+    mcbox.style.background="transparent";mcbox.style.borderColor="var(--border-strong)";
+    mcbox.innerHTML=nonePageSelected?"":"<div style='width:10px;height:2px;background:var(--accent);border-radius:1px'></div>";
+    mlabel.textContent="Select all";
+  }
+
+  const q=(document.getElementById("rd-client-search").value||"").trim();
+  let rows;
+  if(filtered.length===0){
+    rows=`<div style="padding:16px 18px;color:var(--text-faint);font-size:13px;text-align:center">${q?"No clients match your search.":"No clients available."}</div>`;
+  } else {
+    rows=pageClients.map(c=>{
+      const on=cfg.clients.includes(c.name);
+      return `<div class="client-row ${on?"checked":""}" onclick="rdToggleClient('${esc(c.name)}')">
+        <div class="cbox">${CHECK_SVG}</div>
+        <span class="cn">${c.name}</span>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("rd-clients-list").innerHTML=rows;
+  renderRDPager(totalPages, filtered.length);
+  drawIcons();
+  updateRDSub();
+}
+
+function renderRDPager(totalPages, total){
+  const el=document.getElementById("rd-clients-pager");
+  if(!el)return;
+  const sizeSelect=`<select onchange="rdSetPageSize(+this.value)" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit;font-size:12.5px;background:var(--surface);color:var(--text);cursor:pointer">${[10,20,50,100,200].map(n=>`<option value="${n}"${n===rdPageSize?' selected':''}>${n} / page</option>`).join('')}</select>`;
+  if(totalPages<=1){el.innerHTML=sizeSelect;return;}
+  const cur=rdClientPage;
+  const CHEV_L=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>`;
+  const CHEV_R=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>`;
+  // Always show 1,2,3 … last, plus cur-1/cur/cur+1 when beyond page 3
+  const shown=new Set([1,2,3,totalPages]);
+  if(cur>1)shown.add(cur-1);
+  shown.add(cur);
+  if(cur<totalPages)shown.add(cur+1);
+  const pages=[...shown].filter(p=>p>=1&&p<=totalPages).sort((a,b)=>a-b);
+  let html=`<span style="cursor:pointer;display:flex;align-items:center;opacity:${cur===1?.3:1};pointer-events:${cur===1?'none':'auto'}" onclick="rdGoPage(${cur-1})">${CHEV_L}</span>`;
+  let prev=0;
+  for(const p of pages){
+    if(prev&&p-prev>1)html+=`<span style="color:var(--text-muted);padding:0 2px">…</span>`;
+    html+=`<div class="pg${p===cur?' on':''}" onclick="rdGoPage(${p})">${p}</div>`;
+    prev=p;
+  }
+  html+=`<span style="cursor:pointer;display:flex;align-items:center;opacity:${cur===totalPages?.3:1};pointer-events:${cur===totalPages?'none':'auto'}" onclick="rdGoPage(${cur+1})">${CHEV_R}</span>`;
+  el.innerHTML=html+sizeSelect;
+}
+
+function rdGoPage(p){
+  const filtered=rdFilteredClients();
+  const totalPages=Math.max(1,Math.ceil(filtered.length/rdPageSize));
+  rdClientPage=Math.max(1,Math.min(p,totalPages));
+  renderRDClients();
+}
+
+function rdSetPageSize(size){
+  rdPageSize=size;
+  rdClientPage=1;
+  renderRDClients();
+}
+
+function rdToggleClient(name){
+  const cfg=ACCESS_ROLES[curRoleDetail];
+  if(cfg.clients.includes(name)){
+    cfg.clients=cfg.clients.filter(c=>c!==name);
+  } else {
+    cfg.clients.push(name);
+  }
+  renderRDClients();
+}
+
+function rdToggleSelectAll(){
+  const cfg=ACCESS_ROLES[curRoleDetail];
+  const pageClients=rdPageClients(rdFilteredClients());
+  const allSelected=pageClients.every(c=>cfg.clients.includes(c.name));
+  rdSelectAllFiltered(!allSelected);
+}
+
+function rdSelectAllFiltered(on){
+  const cfg=ACCESS_ROLES[curRoleDetail];
+  rdPageClients(rdFilteredClients()).forEach(c=>{
+    if(on){if(!cfg.clients.includes(c.name))cfg.clients.push(c.name);}
+    else{cfg.clients=cfg.clients.filter(x=>x!==c.name);}
+  });
+  renderRDClients();
+}
+
+/* member picker modal */
+let mpSelected=new Set();
+
+function fitSelectToContent(sel){
+  const tmp=document.createElement("span");
+  tmp.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:inherit;font-size:13.5px;padding:0 26px 0 10px";
+  tmp.textContent=sel.options[sel.selectedIndex]?.text||"";
+  document.body.appendChild(tmp);
+  sel.style.width=(tmp.offsetWidth+2)+"px";
+  document.body.removeChild(tmp);
+}
+function openMemberPicker(){
+  mpSelected=new Set();
+  const avail=MEMBERS.filter(m=>!m.accessRoles.includes(curRoleDetail)&&!PERMISSION_ROLES[m.role].unrestricted);
+  document.getElementById("mpSub").textContent=`${avail.length} member${avail.length!==1?"s":""} available to add`;
+  document.getElementById("mpSearch").value="";
+  // populate team dropdown
+  const sel=document.getElementById("mpTeamFilter");
+  sel.innerHTML=`<option value="">All</option>`+TEAMS.map(t=>`<option value="${t}">${t}</option>`).join("");
+  fitSelectToContent(sel);
+  sel.onchange=function(){renderMemberPicker();fitSelectToContent(this);};
+  renderMemberPicker();
+  updateMpCount();
+  document.getElementById("memberPickerOverlay").classList.add("show");
+  drawIcons();
+}
+
+function closeMemberPicker(){
+  document.getElementById("memberPickerOverlay").classList.remove("show");
+}
+
+function mpToggleSelectAll(){
+  const q=(document.getElementById("mpSearch").value||"").toLowerCase();
+  const team=document.getElementById("mpTeamFilter").value;
+  const avail=MEMBERS.filter(m=>!m.accessRoles.includes(curRoleDetail)&&!PERMISSION_ROLES[m.role].unrestricted&&(m.name.toLowerCase().includes(q)||m.email.toLowerCase().includes(q))&&(!team||m.team===team));
+  const allSelected=avail.length>0&&avail.every(m=>mpSelected.has(m.name));
+  if(allSelected){avail.forEach(m=>mpSelected.delete(m.name));}
+  else{avail.forEach(m=>mpSelected.add(m.name));}
+  renderMemberPicker();
+  updateMpCount();
+}
+
+function renderMemberPicker(){
+  const q=(document.getElementById("mpSearch").value||"").toLowerCase();
+  const team=document.getElementById("mpTeamFilter").value;
+  const avail=MEMBERS.filter(m=>!m.accessRoles.includes(curRoleDetail)&&!PERMISSION_ROLES[m.role].unrestricted&&(m.name.toLowerCase().includes(q)||m.email.toLowerCase().includes(q))&&(!team||m.team===team));
+
+  // update select all header
+  const saBox=document.getElementById("mpSelectAllBox");
+  const saLabel=document.getElementById("mpSelectAllLabel");
+  const saRow=document.getElementById("mpSelectAll");
+  if(saBox&&saLabel&&saRow){
+    const allSelected=avail.length>0&&avail.every(m=>mpSelected.has(m.name));
+    const noneSelected=avail.every(m=>!mpSelected.has(m.name));
+    saBox.style.background=allSelected?"var(--accent)":"transparent";
+    saBox.style.borderColor=allSelected?"var(--accent)":"var(--border-strong)";
+    saBox.innerHTML=allSelected?CHECK_SVG:(noneSelected?"":"<div style='width:10px;height:2px;background:var(--accent);border-radius:1px'></div>");
+    saLabel.textContent=allSelected?"Deselect all":"Select all";
+    saRow.style.background=allSelected?"var(--accent-bg)":"transparent";
+  }
+
+  document.getElementById("mpList").innerHTML=avail.length?avail.map(m=>{
+    const on=mpSelected.has(m.name);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;background:${on?"var(--accent-bg)":"transparent"}" onclick="mpToggle('${esc(m.name)}')">
+      <div style="width:18px;height:18px;border-radius:5px;border:1.5px solid ${on?"var(--accent)":"var(--border-strong)"};background:${on?"var(--accent)":"transparent"};display:grid;place-items:center;flex:0 0 18px">
+        ${on?CHECK_SVG:""}
+      </div>
+      <div class="avatar xs" style="background:${avColor(m.name)};flex:0 0 26px">${initials(m.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13.5px">${m.name}</div>
+        <div style="color:var(--text-faint);font-size:12px">${m.email}</div>
+      </div>
+      ${permBadge(m.role)}
+    </div>`;
+  }).join(""):`<div style="padding:16px;color:var(--text-faint);font-size:13px;text-align:center">${q?"No members match your search.":"All members already have this role."}</div>`;
+  drawIcons();
+}
+
+function mpToggle(name){
+  mpSelected.has(name)?mpSelected.delete(name):mpSelected.add(name);
+  renderMemberPicker();
+  updateMpCount();
+}
+
+function updateMpCount(){
+  const n=mpSelected.size;
+  document.getElementById("mpCount").textContent=n;
+  document.getElementById("mpApply").textContent=n?`Add ${n} member${n!==1?"s":""}`:  "Add members";
+}
+
+function applyMemberPicker(){
+  mpSelected.forEach(name=>{
+    const m=MEMBERS.find(x=>x.name===name);
+    if(m&&!m.accessRoles.includes(curRoleDetail))m.accessRoles.push(curRoleDetail);
+  });
+  closeMemberPicker();
+  renderRDMembers();
+}
+
+/* members panel */
+function renderRDMembers(){
+  const assigned=MEMBERS.filter(m=>m.accessRoles.includes(curRoleDetail));
+  const visible=assigned;
+  const addBtn=document.getElementById("rd-members-add-btn");
+  if(addBtn)addBtn.style.display=visible.length?"":"none";
+
+  document.getElementById("rd-members-list").innerHTML=visible.length?visible.map(m=>`
+    <div class="member-row">
+      <div class="ml">
+        <div class="avatar xs" style="background:${avColor(m.name)}">${initials(m.name)}</div>
+        <div>
+          <div style="font-weight:600">${m.name}</div>
+          <div style="color:var(--text-muted);font-size:12.5px">${m.email}</div>
+        </div>
+      </div>
+      <div class="mr">
+        ${permBadge(m.role)}
+        <button class="rm" onclick="rdRemoveMember('${esc(m.name)}')">Remove</button>
+      </div>
+    </div>`).join(""):
+    `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;color:var(--text-muted)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <div>
+        <div style="font-weight:600;font-size:14px;margin-bottom:4px">No members</div>
+        <div style="font-size:13px;color:var(--text-muted)">Add members to give them access to clients in this role.</div>
+      </div>
+      <button class="btn ghost sm" onclick="openMemberPicker()" style="border-color:var(--accent);color:var(--accent)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add members</button>
+    </div>`;
+
+  updateRDSub();
+  drawIcons();
+}
+
+function rdRemoveMember(name){
+  const m=MEMBERS.find(x=>x.name===name);
+  if(m)m.accessRoles=m.accessRoles.filter(x=>x!==curRoleDetail);
+  renderRDMembers();
+}
+
+/* delete from detail */
+function openRDMenu(e){
+  e.stopPropagation();
+  closeARMenu();
+  const rect=e.currentTarget.getBoundingClientRect();
+  const backdrop=document.createElement("div");
+  backdrop.className="ar-backdrop";
+  backdrop.id="ar-backdrop";
+  backdrop.onclick=closeARMenu;
+  const menu=document.createElement("div");
+  menu.className="ar-menu";
+  menu.id="ar-menu";
+  menu.style.top=(rect.bottom+4)+"px";
+  menu.style.left=(rect.right-160)+"px";
+  menu.innerHTML=`
+    <div class="ar-menu-item danger" onclick="closeARMenu();deleteRoleFromDetail(document.getElementById('rd-more-btn'))">
+      ${ICON_TRASH}Delete role
+    </div>`;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(menu);
+}
+
+function deleteRoleFromDetail(btn){
+  if(!rdDeleteArmed){
+    rdDeleteArmed=true;
+    const mc=MEMBERS.filter(m=>m.accessRoles.includes(curRoleDetail)).length;
+    btn.classList.add("armed");
+    btn.innerHTML=`${ICON_TRASH}${mc?"Click again — removes from "+mc+" member"+(mc!==1?"s":""):"Click again to confirm"}`;
+    drawIcons();
+    return;
+  }
+  const name=curRoleDetail;
+  delete ACCESS_ROLES[name];
+  MEMBERS.forEach(m=>m.accessRoles=m.accessRoles.filter(x=>x!==name));
+  goBackToAccess();
+}
+
+/* ---------------- member drawer ---------------- */
+let curMember=null, memberAddOpen=false;
+
+function goBackToMembers(){
+  memberAddOpen=false;
+  showView("members");
+  renderMembers();
+}
+function closeMemberDrawer(){goBackToMembers();}
+function showOverlay(){document.getElementById("overlay").classList.add("show");}
+
+function openMember(i){
+  curMember=i;memberAddOpen=false;
+  const m=MEMBERS[i];
+  const bg=avColor(m.name);
+  // small avatar in header
+  const avatarSm=document.getElementById("md-avatar-sm");
+  avatarSm.textContent=initials(m.name);avatarSm.style.background=bg;
+  // large avatar in identity card
+  const avatarLg=document.getElementById("md-avatar-lg");
+  avatarLg.textContent=initials(m.name);avatarLg.style.background=bg;
+  document.getElementById("md-title").textContent=m.name;
+  document.getElementById("md-name").textContent=m.name;
+  document.getElementById("md-email").textContent=m.email;
+  refreshMemberHeader();
+  renderMemberBody();
+  showView("member");
+}
+function refreshMemberHeader(){
+  const m=MEMBERS[curMember];
+  const roles=Object.keys(PERMISSION_ROLES);
+  document.getElementById("md-meta").innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:13px;color:var(--text-muted)">Permission role</span>
+      <div style="position:relative;display:inline-flex;align-items:center">
+        <select onchange="setMemberRoleFromDetail(this.value)" style="appearance:none;-webkit-appearance:none;padding:4px 28px 4px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-ctrl);font:inherit;font-size:13px;font-weight:600;background:var(--surface);color:var(--text);cursor:pointer">
+          ${roles.map(r=>`<option value="${r}"${m.role===r?" selected":""}>${r}</option>`).join("")}
+        </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--text-muted);pointer-events:none"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>`;
+}
+function setMemberRoleFromDetail(role){
+  MEMBERS[curMember].role=role;
+  refreshMemberHeader();
+  renderMemberBody();
+}
+function renderMemberBody(){
+  const m=MEMBERS[curMember];const e=effective(m);
+  const disabled=e.unrestricted?'style="opacity:.5;pointer-events:none"':'';
+  const hasAvail=Object.keys(ACCESS_ROLES).some(ar=>!m.accessRoles.includes(ar));
+  const assigned=m.accessRoles.length?m.accessRoles.map(ar=>`<div class="rowline"><div class="l"><div class="ico"><i data-lucide="folder-key"></i></div><div><div class="t">${ar}</div><div class="d">${ACCESS_ROLES[ar].clients.length} clients</div></div></div><div class="r"><button class="rm" onclick="event.stopPropagation();unassignAR('${esc(ar)}')">Remove</button></div></div>`).join(""):`<div class="empty-line">No access roles assigned. This member can't see any tickets yet.</div>`;
+
+  // enforcement chips in the identity card
+  const enforceChips=`<span style="font-size:13px;color:var(--text-muted);white-space:nowrap">Thread products</span><span class="badge b-member">Views</span><span class="badge b-member">Super Magic</span><span class="badge b-member">MCP</span><span class="badge b-member">Ticket search</span>`;
+  document.getElementById("md-enforce").innerHTML=enforceChips;
+  drawIcons();
+
+  // header row inside the access roles card — shows total count only
+  const arCardHeader=e.unrestricted?"":`<div style="padding:13px 18px;border-bottom:1px solid var(--border);background:var(--header-tint);border-radius:12px 12px 0 0">
+    <div style="font-weight:600;font-size:13.5px;color:${e.list.length?'var(--text)':'var(--danger-text)'}">${e.list.length?`Access to ${e.list.length} of ${TOTAL} clients in total`:"No client access"}</div>
+    ${e.list.length?"":`<div style="font-size:12px;color:var(--text-muted);margin-top:2px">Assign an access role to grant access</div>`}
+  </div>`;
+
+  document.getElementById("md-body").innerHTML=`
+    <div class="sec" ${disabled}><div class="rd-sec-head"><div><div class="rd-sec-title">Access roles</div></div>${hasAvail?`<button class="btn ghost sm" onclick="toggleMemberAdd()">${ICON_PLUS}Assign access role</button>`:""}</div>
+      <div class="panel" style="padding:0;overflow:hidden">${arCardHeader}<div style="padding:0 18px">${assigned}</div></div>
+    </div>
+    <div class="sec"><div class="rd-sec-head"><div><div class="rd-sec-title">Reachable clients</div></div></div>
+      <div class="panel" style="padding:0;overflow:hidden">${e.unrestricted?`<div style="color:var(--text-muted);padding:16px 18px">All ${TOTAL} clients are reachable while this member has unrestricted access.</div>`:(e.list.length?`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px 8px;border-bottom:1px solid var(--border)"><div class="search" style="width:240px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Filter clients" oninput="filterEff(this.value)"></div><span style="font-size:13px;color:var(--text-muted);white-space:nowrap">${e.list.length} clients</span></div><div id="effList" style="max-height:600px;overflow-y:auto;padding:0 18px">${e.list.map(x=>`<div class="eff" data-c="${x.client.toLowerCase()}"><div class="el"><div class="bld"><i data-lucide="building-2"></i></div><span>${x.client}</span></div><span class="via">via ${x.via}</span></div>`).join("")}</div>`:`<div style="color:var(--danger-text);padding:16px 18px">Nothing reachable. Blocked until an access role is assigned.</div>`)}</div>
+    </div>`;
+  drawIcons();
+}
+function toggleMemberAdd(){openARPicker();}
+function assignAR(ar){const m=MEMBERS[curMember];if(!m.accessRoles.includes(ar))m.accessRoles.push(ar);renderMemberBody();}
+
+/* ---------------- assign access role picker ---------------- */
+let arpSelected=new Set();
+function openARPicker(){
+  arpSelected=new Set();
+  const m=MEMBERS[curMember];
+  const avail=Object.keys(ACCESS_ROLES).filter(ar=>!m.accessRoles.includes(ar));
+  document.getElementById("arpSub").textContent=`${avail.length} access role${avail.length!==1?"s":""} available`;
+  document.getElementById("arpSearch").value="";
+  renderARPicker();
+  updateArpCount();
+  document.getElementById("arPickerOverlay").classList.add("show");
+}
+function closeARPicker(){
+  document.getElementById("arPickerOverlay").classList.remove("show");
+}
+function updateArpCount(){
+  const n=arpSelected.size;
+  document.getElementById("arpCount").textContent=n;
+  document.getElementById("arpApply").textContent=n>0?`Assign (${n})`:"Assign";
+}
+function renderARPicker(){
+  const q=(document.getElementById("arpSearch").value||"").toLowerCase();
+  const m=MEMBERS[curMember];
+  const avail=Object.keys(ACCESS_ROLES).filter(ar=>!m.accessRoles.includes(ar)&&ar.toLowerCase().includes(q));
+  const all=avail.length>0&&avail.every(ar=>arpSelected.has(ar));
+  const some=avail.some(ar=>arpSelected.has(ar));
+  const box=document.getElementById("arpSelectAllBox");
+  const lbl=document.getElementById("arpSelectAllLabel");
+  if(all){box.style.background="var(--accent)";box.style.borderColor="var(--accent)";box.innerHTML=CHECK_SVG;}
+  else if(some){box.style.background="var(--accent)";box.style.borderColor="var(--accent)";box.innerHTML=`<svg width="12" height="12" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`;}
+  else{box.style.background="";box.style.borderColor="var(--border-strong)";box.innerHTML="";}
+  lbl.style.color=all||some?"var(--text)":"var(--text-muted)";
+  if(!avail.length){
+    document.getElementById("arpList").innerHTML=`<div style="padding:24px;text-align:center;color:var(--text-faint);font-size:13px">${q?"No access roles match your search.":"No access roles available to assign."}</div>`;
+    return;
+  }
+  document.getElementById("arpList").innerHTML=avail.map(ar=>{
+    const cfg=ACCESS_ROLES[ar];
+    const on=arpSelected.has(ar);
+    return `<div onclick="arpToggle('${esc(ar)}')" style="display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:8px;cursor:pointer;${on?"background:var(--accent-bg)":""}" onmouseenter="this.style.background=this.style.background||'var(--surface-2)'" onmouseleave="this.style.background='${on?"var(--accent-bg)":""}'" >
+      <div style="width:18px;height:18px;border-radius:5px;border:1.5px solid ${on?"var(--accent)":"var(--border-strong)"};background:${on?"var(--accent)":"transparent"};display:grid;place-items:center;flex:0 0 18px">${on?CHECK_SVG:""}</div>
+      <div style="width:32px;height:32px;border-radius:8px;background:var(--ar-bg);color:var(--ar-text);display:grid;place-items:center;flex:0 0 32px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13.5px">${ar}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:1px">${cfg.clients.length} client${cfg.clients.length!==1?"s":""}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function arpToggle(ar){
+  if(arpSelected.has(ar))arpSelected.delete(ar);else arpSelected.add(ar);
+  renderARPicker();updateArpCount();
+}
+function arpToggleSelectAll(){
+  const q=(document.getElementById("arpSearch").value||"").toLowerCase();
+  const m=MEMBERS[curMember];
+  const avail=Object.keys(ACCESS_ROLES).filter(ar=>!m.accessRoles.includes(ar)&&ar.toLowerCase().includes(q));
+  const all=avail.every(ar=>arpSelected.has(ar));
+  if(all){avail.forEach(ar=>arpSelected.delete(ar));}else{avail.forEach(ar=>arpSelected.add(ar));}
+  renderARPicker();updateArpCount();
+}
+function applyARPicker(){
+  const m=MEMBERS[curMember];
+  arpSelected.forEach(ar=>{if(!m.accessRoles.includes(ar))m.accessRoles.push(ar);});
+  closeARPicker();
+  renderMemberBody();
+}
+function unassignAR(ar){const m=MEMBERS[curMember];m.accessRoles=m.accessRoles.filter(x=>x!==ar);renderMemberBody();}
+function filterEff(q){q=q.toLowerCase();document.querySelectorAll("#effList .eff").forEach(el=>el.style.display=el.dataset.c.includes(q)?"":"none");}
+
+/* ---------------- create access role ---------------- */
+let newRoleContext='members';
+function openNewAccessRole(context='members'){
+  newRoleContext=context;
+  document.getElementById("nameInput").value="";
+  document.getElementById("nameErr").style.display="none";
+  document.getElementById("nameOverlay").classList.add("show");
+  setTimeout(()=>document.getElementById("nameInput").focus(),60);
+}
+function closeNameModal(){document.getElementById("nameOverlay").classList.remove("show");}
+function createAccessRole(){
+  const v=document.getElementById("nameInput").value.trim();
+  const err=document.getElementById("nameErr");
+  if(!v){err.textContent="Enter a name.";err.style.display="block";return;}
+  if(ACCESS_ROLES[v]){err.textContent="An access role with that name already exists.";err.style.display="block";return;}
+  ACCESS_ROLES[v]={clients:[]};
+  closeNameModal();
+  openRoleDetail(v, newRoleContext);
+}
+
+/* init */
+showView("members");
+renderMembers();
+drawIcons();
+</script>
+</body>
+</html>
